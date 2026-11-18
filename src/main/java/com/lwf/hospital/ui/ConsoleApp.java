@@ -25,7 +25,8 @@ public class ConsoleApp {
         this.patientView = new PatientView(context.registrationService());
         this.doctorView = new DoctorView(context.queueService(), context.scheduleDao());
         this.adminView = new AdminView(context.registrationService(), context.authService(),
-                context.departmentService(), context.doctorService(), context.scheduleAdminService());
+                context.departmentService(), context.doctorService(),
+                context.scheduleAdminService(), context.reportService());
     }
 
     /**

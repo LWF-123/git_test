@@ -4,15 +4,23 @@ import com.lwf.hospital.common.util.ConsoleTable;
 import com.lwf.hospital.common.util.InputUtils;
 import com.lwf.hospital.domain.dto.DoctorView;
 import com.lwf.hospital.domain.dto.ScheduleView;
+import com.lwf.hospital.domain.dto.report.DailyStat;
+import com.lwf.hospital.domain.dto.report.DeptStat;
+import com.lwf.hospital.domain.dto.report.DoctorStat;
+import com.lwf.hospital.domain.dto.report.OverviewStat;
+import com.lwf.hospital.domain.dto.report.ReportBundle;
+import com.lwf.hospital.domain.dto.report.TypeStat;
 import com.lwf.hospital.domain.entity.Department;
 import com.lwf.hospital.domain.entity.User;
 import com.lwf.hospital.service.AuthService;
 import com.lwf.hospital.service.DepartmentService;
 import com.lwf.hospital.service.DoctorService;
 import com.lwf.hospital.service.RegistrationService;
+import com.lwf.hospital.service.ReportService;
 import com.lwf.hospital.service.ScheduleAdminService;
 import com.lwf.hospital.ui.component.Menu;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -40,18 +48,21 @@ public class AdminView {
     private final DepartmentService departmentService;
     private final DoctorService doctorService;
     private final ScheduleAdminService scheduleAdminService;
+    private final ReportService reportService;
     private long currentUserId;
 
     public AdminView(RegistrationService registrationService,
                      AuthService authService,
                      DepartmentService departmentService,
                      DoctorService doctorService,
-                     ScheduleAdminService scheduleAdminService) {
+                     ScheduleAdminService scheduleAdminService,
+                     ReportService reportService) {
         this.registrationService = registrationService;
         this.authService = authService;
         this.departmentService = departmentService;
         this.doctorService = doctorService;
         this.scheduleAdminService = scheduleAdminService;
+        this.reportService = reportService;
     }
 
     /**
@@ -68,7 +79,7 @@ public class AdminView {
                 .add(4, "医生管理（增改停用）", this::manageDoctors)
                 .add(5, "账号锁定与解锁", this::manageLocks)
                 .add(6, "排班管理（排班/容量/停诊/加号）", this::manageSchedules)
-                .add(7, "挂号统计报表（待实现）", () -> System.out.println("  该功能为后续扩展点，见 docs/01-项目说明.md"));
+                .add(7, "挂号统计报表", this::showReports);
         menu.run();
     }
 
@@ -360,6 +371,106 @@ public class AdminView {
     private List<ScheduleView> upcoming() {
         LocalDate today = LocalDate.now();
         return scheduleAdminService.list(today, today.plusDays(6), 0);
+    }
+
+    // ---------------------------------------------------------------- 统计报表
+
+    private void showReports() {
+        LocalDate today = LocalDate.now();
+        LocalDate from = InputUtils.readDate("  统计起始日期", today.minusDays(6));
+        LocalDate to = InputUtils.readDate("  统计结束日期", today);
+        long deptId = InputUtils.readInt("  科室 ID（0 全部）：", 0, Integer.MAX_VALUE);
+
+        ReportBundle bundle = reportService.build(from, to, deptId);
+        System.out.println();
+        System.out.println("  统计范围：" + bundle.from() + " ~ " + bundle.to()
+                + "　科室：" + bundle.deptName());
+
+        OverviewStat overview = bundle.overview();
+        if (overview.regTotal() == 0 && overview.quotaTotal() == 0) {
+            System.out.println("  该区间没有排班和挂号数据。");
+            return;
+        }
+
+        System.out.println("  ── 总览 ──");
+        System.out.println("  排班 " + overview.schedules() + " 条，号源 " + overview.quotaUsed()
+                + "/" + overview.quotaTotal() + "（使用率 " + overview.usageText()
+                + "，剩余 " + overview.remaining() + "）");
+        System.out.println("  挂号单 " + overview.regTotal() + " 单，其中退号 " + overview.cancelled()
+                + "（" + overview.cancelText() + "），有效 " + overview.active()
+                + "，已完成 " + overview.served() + "，过号 " + overview.skipped());
+        System.out.println("  挂号费合计 " + overview.feeTotal().toPlainString() + " 元（不含退号）");
+
+        printDeptReport(bundle);
+        printDoctorReport(bundle);
+        printDailyReport(bundle);
+        printTypeReport(bundle);
+
+        if (InputUtils.confirm("  导出 CSV 到 export\\ 目录？")) {
+            Path path = reportService.exportCsv(bundle);
+            System.out.println("  ✓ 已导出：" + path);
+        }
+    }
+
+    private void printDeptReport(ReportBundle bundle) {
+        List<List<String>> rows = new ArrayList<>();
+        for (DeptStat dept : bundle.departments()) {
+            rows.add(List.of(dept.deptName(), String.valueOf(dept.schedules()),
+                    String.valueOf(dept.quotaTotal()), String.valueOf(dept.quotaUsed()),
+                    dept.usageText(), String.valueOf(dept.regTotal()), String.valueOf(dept.served())));
+        }
+        System.out.println("  ── 按科室 ──");
+        ConsoleTable.print(List.of("科室", "排班", "号源总量", "已挂", "使用率", "挂号单", "已完成"), rows);
+    }
+
+    private void printDoctorReport(ReportBundle bundle) {
+        List<List<String>> rows = new ArrayList<>();
+        for (DoctorStat doctor : bundle.doctors()) {
+            rows.add(List.of(doctor.doctorName(), doctor.deptName(), doctor.title(),
+                    String.valueOf(doctor.schedules()), String.valueOf(doctor.quotaUsed())
+                            + "/" + doctor.quotaTotal(),
+                    doctor.usageText(), String.valueOf(doctor.served()),
+                    String.valueOf(doctor.skipped())));
+        }
+        System.out.println("  ── 按医生（工作量）──");
+        ConsoleTable.print(List.of("医生", "科室", "职称", "排班", "已挂/总量", "使用率", "已完成", "过号"), rows);
+    }
+
+    private void printDailyReport(ReportBundle bundle) {
+        List<List<String>> rows = new ArrayList<>();
+        for (DailyStat day : bundle.days()) {
+            rows.add(List.of(day.date().toString(), String.valueOf(day.schedules()),
+                    String.valueOf(day.quotaUsed()) + "/" + day.quotaTotal(), day.usageText(),
+                    String.valueOf(day.regTotal()), String.valueOf(day.cancelled()),
+                    String.valueOf(day.served()), String.valueOf(day.amReg()),
+                    String.valueOf(day.pmReg())));
+        }
+        System.out.println("  ── 按日期（上午 / 下午分列）──");
+        ConsoleTable.print(List.of("日期", "排班", "已挂/总量", "使用率", "挂号", "退号",
+                "已完成", "上午", "下午"), rows);
+
+        int max = 0;
+        for (DailyStat day : bundle.days()) {
+            max = Math.max(max, day.regTotal());
+        }
+        if (max > 0) {
+            System.out.println("  挂号量趋势（每格约 " + Math.max(1, max / 20) + " 单）：");
+            for (DailyStat day : bundle.days()) {
+                int length = Math.round(day.regTotal() * 20f / max);
+                System.out.println("    " + day.date() + "  " + "#".repeat(length)
+                        + (length == 0 ? "" : " " + day.regTotal()));
+            }
+        }
+    }
+
+    private void printTypeReport(ReportBundle bundle) {
+        List<List<String>> rows = new ArrayList<>();
+        for (TypeStat type : bundle.types()) {
+            rows.add(List.of(type.type().getLabel(), String.valueOf(type.count()),
+                    type.shareText(bundle.overview().regTotal()), type.amount().toPlainString()));
+        }
+        System.out.println("  ── 按挂号类型 ──");
+        ConsoleTable.print(List.of("类型", "挂号单", "占比", "挂号费合计"), rows);
     }
 
     /**

@@ -3,6 +3,7 @@ target/
 build/
 out/
 bin/
+export/
 *.class
 *.jar
 *.war
