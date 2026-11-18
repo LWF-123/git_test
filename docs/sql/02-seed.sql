@@ -5,6 +5,8 @@
 --   管理员 admin    / admin123
 --   医生   d1001    / doctor123
 --   患者   p2023001 / 123456
+--   患者   p2023002 / 123456
+--   患者   p2023003 / 123456
 -- ==================================================================
 USE hospital_queue;
 
@@ -51,4 +53,5 @@ INSERT INTO sys_user (username, password_hash, salt, role, ref_id, real_name, en
 ('admin',    '4d3a5c8068865de2af7fa7e9a79c0bf74ab5396a0edfcfc1a59f67b1c5243938', 's-admin',   'ADMIN',   NULL, '系统管理员', 1),
 ('d1001',    '2abda76062e19adf04659d24268fb8624de66e439702c27084a7c0f419f07bd0', 's-doctor',  'DOCTOR',  1,    '刘医生',     1),
 ('p2023001', 'bb34f0b2d8eb19932a0e103c4d077e054630ca7086444985bd9df5d8915a4a37', 's-patient', 'PATIENT', 1,    '张三',       1),
-('p2023002', 'bb34f0b2d8eb19932a0e103c4d077e054630ca7086444985bd9df5d8915a4a37', 's-patient', 'PATIENT', 2,    '李四',       1);
+('p2023002', 'bb34f0b2d8eb19932a0e103c4d077e054630ca7086444985bd9df5d8915a4a37', 's-patient', 'PATIENT', 2,    '李四',       1),
+('p2023003', 'bb34f0b2d8eb19932a0e103c4d077e054630ca7086444985bd9df5d8915a4a37', 's-patient', 'PATIENT', 3,    '王五',       1);

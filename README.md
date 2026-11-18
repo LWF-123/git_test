@@ -44,7 +44,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run.ps1
 |---|---|---|
 | 管理员 | `admin` | `admin123` |
 | 医生 | `d1001` | `doctor123` |
-| 患者 | `p2023001` | `123456` |
+| 患者（张三） | `p2023001` | `123456` |
+| 患者（李四） | `p2023002` | `123456` |
+| 患者（王五） | `p2023003` | `123456` |
 
 ## 目录结构
 
