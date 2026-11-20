@@ -33,7 +33,8 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public Optional<User> findByUsername(String username) {
-        return jdbc.queryOne(COLUMNS + " WHERE username = ? AND enabled = 1", UserDaoImpl::map, username);
+        // 不过滤 enabled：禁用账号也要能查出来，由 AuthServiceImpl 决定提示“已被禁用”还是“密码错误”
+        return jdbc.queryOne(COLUMNS + " WHERE username = ?", UserDaoImpl::map, username);
     }
 
     @Override

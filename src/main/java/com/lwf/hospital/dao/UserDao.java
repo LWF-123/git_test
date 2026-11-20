@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface UserDao {
 
     /**
-     * 按登录名查询启用的用户。
+     * 按登录名查询用户（含已禁用账号，是否放行由 service 判断）。
      *
      * @param username 登录名
      * @return 用户
