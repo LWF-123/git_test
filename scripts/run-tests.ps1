@@ -110,7 +110,12 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # ---------------------------------------------------------------- run
-$suites = if ($Only.Count -gt 0) { $Only } else { @('F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8') }
+$suites = if ($Only.Count -gt 0) {
+    # 支持 -Only F5、-Only "F3,F6"、-Only F3,F6 三种写法
+    @($Only | ForEach-Object { $_ -split '[,;\s]+' } | Where-Object { $_ })
+} else {
+    @('F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8')
+}
 $runCp = "$classDir;$testClassDir"
 if ($libJars.Count -gt 0) { $runCp = "$runCp;$($libJars -join ';')" }
 
