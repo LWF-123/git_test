@@ -25,6 +25,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $dbName = 'hq_test'
 
+# 控制台统一 UTF-8：默认 GBK(936) 的中文 Windows 下，直接跑本脚本会看到乱码
+chcp 65001 > $null
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
+
 # ---------------------------------------------------------------- mysql.exe
 $mysqlExe = $env:MYSQL_EXE
 if (-not $mysqlExe) {
@@ -135,7 +140,8 @@ foreach ($code in $suites) {
         cmd /c "`"$mysqlExe`" $($mysqlArgs -join ' ') < `"$tmp`" 2>&1" | Out-Null
     }
 
-    & java '-Dfile.encoding=UTF-8' -cp $runCp com.lwf.hospital.test.TestRunner $code
+    & java '-Dfile.encoding=UTF-8' '-Dsun.stdout.encoding=UTF-8' '-Dsun.stderr.encoding=UTF-8' `
+        -cp $runCp com.lwf.hospital.test.TestRunner $code
     $exit = $LASTEXITCODE
     $results += [pscustomobject]@{ Suite = $code; Exit = $exit }
     Write-Host ''
