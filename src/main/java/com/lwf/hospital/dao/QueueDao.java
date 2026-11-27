@@ -44,4 +44,16 @@ public interface QueueDao {
      * @return 受影响行数
      */
     int updateStatus(Connection connection, long registrationId, TicketStatus status);
+
+    /**
+     * 仅在队列票仍有效（候诊 / 叫号中）时才更新状态。
+     *
+     * <p>用于过号与完成接诊：已完成、已过号、已取消的单子不允许再被改回去。</p>
+     *
+     * @param connection     事务连接
+     * @param registrationId 挂号单 id
+     * @param status         新状态
+     * @return 1=更新成功，0=该单已结束
+     */
+    int updateStatusIfActive(Connection connection, long registrationId, TicketStatus status);
 }

@@ -69,9 +69,10 @@ public class QueueServiceImpl implements QueueService {
 
     private void changeStatus(long registrationId, TicketStatus target, String action) {
         jdbc.inTransaction(connection -> {
-            int affected = queueDao.updateStatus(connection, registrationId, target);
+            // 只允许从“候诊 / 叫号中”流转，已完成或已过号的单子不能被改回去
+            int affected = queueDao.updateStatusIfActive(connection, registrationId, target);
             if (affected == 0) {
-                throw new BizException("该挂号单不在候诊队列中，无法" + action + "。");
+                throw new BizException("该挂号单已结束（已完成 / 已过号 / 已取消），无法" + action + "。");
             }
             registrationDao.updateStatus(connection, registrationId, target);
             return null;

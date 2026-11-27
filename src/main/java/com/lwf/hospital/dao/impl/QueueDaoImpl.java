@@ -66,4 +66,12 @@ public class QueueDaoImpl implements QueueDao {
         return jdbc.update(connection, "UPDATE queue_ticket SET status = ? WHERE registration_id = ?",
                 status.getCode(), registrationId);
     }
+
+    @Override
+    public int updateStatusIfActive(Connection connection, long registrationId, TicketStatus status) {
+        return jdbc.update(connection,
+                "UPDATE queue_ticket SET status = ? WHERE registration_id = ?"
+                        + " AND status IN ('WAITING', 'CALLING')",
+                status.getCode(), registrationId);
+    }
 }
