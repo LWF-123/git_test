@@ -1,0 +1,6 @@
+# 数据库实现类全名（每行一个）
+db.JdbcDataStore
+
+# 如果还没有接数据库，可以注释掉上面一行，改用：
+# java -Dhospital.datastore=TestDataStore ...
+# com.example.jdbc.JdbcDataStore

@@ -1,23 +1,35 @@
 package service;
 
+import db.DataStore;
 import entity.User;
 
+import java.util.Objects;
+
+/**
+ * 用户业务：登录校验、角色识别。
+ * 数据存取通过 {@link DataStore} 接口交给数据库层实现。
+ */
 public class UserService {
+
+    private final DataStore dataStore;
+
+    public UserService(DataStore dataStore) {
+        this.dataStore = Objects.requireNonNull(dataStore, "dataStore");
+    }
+
     /**
-     * 登录校验
-     * @param account 账号（user_info.account）
-     * @param password 密码
-     * @return 成功返回用户实体，失败返回null
-     * 【数据库层实现】
-     * SQL: select * from user_info where account = ?
-     * 查询用户，比对密码后返回User对象
+     * 登录校验：账号忽略首尾空格，密码校验交给数据库实现（支持明文或哈希）。
+     *
+     * @return 成功返回用户实体，失败返回 null
      */
     public User login(String account, String password) {
-        // User user = userMapper.selectByAccount(account);
-        // if(user != null && user.getPassword().equals(password)){
-        //     return user;
-        // }
-        // return null;
-        return null;
+        if (account == null || password == null) {
+            return null;
+        }
+        String normalized = account.trim();
+        if (normalized.isEmpty()) {
+            return null;
+        }
+        return dataStore.authenticate(normalized, password);
     }
 }

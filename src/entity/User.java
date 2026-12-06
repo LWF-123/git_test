@@ -15,6 +15,7 @@ public class User {
     private String userName;
     private Date createTime;
     private Role role;
+    private Integer docId; //医生账号关联的医生ID，管理员/患者为null
 
     public User(){}
 
@@ -25,6 +26,11 @@ public class User {
         this.userName = userName;
         this.createTime = createTime;
         this.role = role;
+    }
+
+    public User(Integer userId, String account, String password, String userName, Date createTime, Role role, Integer docId) {
+        this(userId, account, password, userName, createTime, role);
+        this.docId = docId;
     }
 
     public Integer getUserId() {
@@ -73,5 +79,13 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public Integer getDocId() {
+        return docId;
+    }
+
+    public void setDocId(Integer docId) {
+        this.docId = docId;
     }
 }

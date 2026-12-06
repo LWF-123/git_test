@@ -3,6 +3,15 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
+### Maven ###
+target/
+
+### 数据库本地配置（含密码，不要提交） ###
+config/database.properties
+
+### 本地测试/工具产物 ###
+.workbuddy-ai/
+
 ### Eclipse ###
 .apt_generated
 .classpath

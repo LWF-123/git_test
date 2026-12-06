@@ -19,6 +19,28 @@ public class Registration {
             this.desc = desc;
         }
         public int getCode(){return code;}
+        public String getDesc(){return desc;}
+
+        /**
+         * 根据状态码查询枚举
+         * @param code 状态码
+         * @return 对应枚举，未知返回null
+         */
+        public static RegStatus fromCode(int code){
+            for (RegStatus status : values()){
+                if (status.code == code) return status;
+            }
+            return null;
+        }
+
+        /**
+         * 根据状态码获取中文描述，用于界面展示
+         */
+        public static String descOf(Integer code){
+            if (code == null) return "未知";
+            RegStatus status = fromCode(code);
+            return status == null ? "未知(" + code + ")" : status.desc;
+        }
     }
 
     //号别类型：急诊、专家、普通
@@ -48,6 +70,7 @@ public class Registration {
     private Integer isPay;
     private RegType regType;    //号别（不入库，业务内存标识，用于优先级排序）
     private String queueNo;     //排队号，业务生成，不存入数据库
+    private Integer queueSeq;   //同医生、同日期、同号别下的排队序号，用于稳定排序
 
     public Registration(){}
 
@@ -150,6 +173,31 @@ public class Registration {
 
     public void setQueueNo(String queueNo) {
         this.queueNo = queueNo;
+    }
+
+    public Integer getQueueSeq() {
+        return queueSeq;
+    }
+
+    public void setQueueSeq(Integer queueSeq) {
+        this.queueSeq = queueSeq;
+    }
+
+    /** 是否已取消 */
+    public boolean isCanceled() {
+        return regStatus != null && regStatus == RegStatus.CANCEL.getCode();
+    }
+
+    /**
+     * 生成排队号：急诊E、专家X、普通P + 三位序号，如 E001
+     */
+    public static String buildQueueNo(RegType type, int seq) {
+        String prefix = type == null ? "" : switch (type) {
+            case EMERGENCY -> "E";
+            case EXPERT -> "X";
+            case NORMAL -> "P";
+        };
+        return prefix + String.format("%03d", seq);
     }
 
     // ============ 新增：给CallService优先级排序用，解决爆红 ============

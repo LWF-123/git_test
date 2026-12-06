@@ -57,4 +57,9 @@ public class Doctor {
     public void setIsWork(Integer isWork) {
         this.isWork = isWork;
     }
+
+    /** 医生是否在职 */
+    public boolean isActive() {
+        return isWork != null && isWork == 1;
+    }
 }

@@ -1,0 +1,9 @@
+# 数据库连接配置示例。
+# 复制本文件为 config/database.properties（该文件已被 .gitignore 忽略），再填写实际密码。
+# 也可以在环境变量或 JVM 参数中提供：
+#   GUAHAO_DB_URL / GUAHAO_DB_USER / GUAHAO_DB_PASSWORD
+#   -Dguahao.db.url=... -Dguahao.db.user=... -Dguahao.db.password=...
+
+url=jdbc:mysql://localhost:3306/guahaodb?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+user=root
+password=your_password

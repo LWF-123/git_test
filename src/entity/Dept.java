@@ -47,4 +47,9 @@ public class Dept {
     public void setIsEnable(Integer isEnable) {
         this.isEnable = isEnable;
     }
+
+    /** 科室是否启用 */
+    public boolean isEnabled() {
+        return isEnable != null && isEnable == 1;
+    }
 }

@@ -107,4 +107,49 @@ public class Schedule {
     public void setMaxNum(Integer maxNum) {
         this.maxNum = maxNum;
     }
+
+    /**
+     * 获取指定星期的出诊标志
+     * @param weekIndex 1周一...7周日
+     * @return 1出诊 0休息，参数非法返回null
+     */
+    public Integer getWeekFlag(int weekIndex) {
+        return switch (weekIndex) {
+            case 1 -> monday;
+            case 2 -> tuesday;
+            case 3 -> wednesday;
+            case 4 -> thursday;
+            case 5 -> friday;
+            case 6 -> saturday;
+            case 7 -> sunday;
+            default -> null;
+        };
+    }
+
+    /**
+     * 设置指定星期的出诊标志
+     * @param weekIndex 1周一...7周日
+     * @param value 1出诊 0休息
+     */
+    public void setWeekFlag(int weekIndex, Integer value) {
+        switch (weekIndex) {
+            case 1 -> monday = value;
+            case 2 -> tuesday = value;
+            case 3 -> wednesday = value;
+            case 4 -> thursday = value;
+            case 5 -> friday = value;
+            case 6 -> saturday = value;
+            case 7 -> sunday = value;
+            default -> { }
+        }
+    }
+
+    /**
+     * 判断指定星期是否出诊
+     * @param weekIndex 1周一...7周日
+     */
+    public boolean worksOn(int weekIndex) {
+        Integer flag = getWeekFlag(weekIndex);
+        return flag != null && flag == 1;
+    }
 }
