@@ -28,7 +28,6 @@
     <build>
         <!-- 源码直接放在 src 下，与原有 IDEA 工程结构保持一致 -->
         <sourceDirectory>src</sourceDirectory>
-        <testSourceDirectory>test</testSourceDirectory>
         <resources>
             <!-- ServiceLoader 注册文件随编译输出到 target/classes -->
             <resource>

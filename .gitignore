@@ -12,6 +12,11 @@ config/database.properties
 ### 本地测试/工具产物 ###
 .workbuddy-ai/
 
+### 数据库脚本和测试（后端仓库不提交） ###
+sql/
+test/
+run-demo.cmd
+
 ### Eclipse ###
 .apt_generated
 .classpath
