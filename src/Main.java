@@ -43,27 +43,31 @@ public class Main {
         ReportService reportService = new ReportService(dataStore);
 
         System.out.println("===== 门诊挂号系统 =====");
-        User loginUser = login(scanner, userService);
-        if (loginUser == null) {
-            System.out.println("系统退出。");
-            return;
-        }
-
-        System.out.println("\n✅登录成功！");
-        System.out.println("账号：" + loginUser.getAccount());
-        System.out.println("姓名：" + loginUser.getUserName());
-        System.out.println("角色：" + roleName(loginUser.getRole()));
-
-        switch (loginUser.getRole()) {
-            case ADMIN -> adminMenu(scanner, deptService, scheduleService, reportService);
-            case DOCTOR -> {
-                if (loginUser.getDocId() == null) {
-                    System.out.println("该医生账号尚未关联医生档案，无法进入诊疗菜单，请联系管理员。");
-                    return;
-                }
-                doctorMenu(scanner, callService, loginUser.getDocId());
+        while (true) {
+            User loginUser = login(scanner, userService);
+            if (loginUser == null) {
+                System.out.println("系统退出。");
+                return;
             }
-            case PATIENT -> patientMenu(scanner, registrationService, deptService, loginUser.getUserId());
+
+            System.out.println("\n✅登录成功！");
+            System.out.println("账号：" + loginUser.getAccount());
+            System.out.println("姓名：" + loginUser.getUserName());
+            System.out.println("角色：" + roleName(loginUser.getRole()));
+
+            switch (loginUser.getRole()) {
+                case ADMIN -> adminMenu(scanner, deptService, scheduleService, reportService);
+                case DOCTOR -> {
+                    if (loginUser.getDocId() == null) {
+                        System.out.println("该医生账号尚未关联医生档案，无法进入诊疗菜单，请联系管理员。");
+                        continue;
+                    }
+                    doctorMenu(scanner, callService, loginUser.getDocId());
+                }
+                case PATIENT -> patientMenu(scanner, registrationService, deptService, loginUser.getUserId());
+            }
+
+            System.out.println("\n已退出当前账号，返回登录菜单。");
         }
     }
 
