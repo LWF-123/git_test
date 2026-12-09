@@ -157,7 +157,7 @@ copy config\database.properties.example config\database.properties
 ```
 
 ```properties
-url=jdbc:mysql://localhost:3306/guahaodb?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+url=jdbc:mysql://localhost:3306/guahaodb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
 user=root
 password=你的密码
 ```
@@ -269,6 +269,7 @@ UserService userService = new UserService(dataStore);
 | `缺少数据库配置项 url` | 复制 `config/database.properties.example` 为 `config/database.properties` 并填写 |
 | `Unknown database` | 数据库还没建好，请联系数据库负责同学 |
 | `Access denied` | 检查配置文件里的用户名/密码 |
+| `Public Key Retrieval is not allowed` | MySQL 8 的 `caching_sha2_password` 认证需要连接串加 `allowPublicKeyRetrieval=true`（示例配置已包含） |
 | `表结构不完整` | 数据库缺少角色、号别、排队号等字段，请数据库同学补齐 |
 | `未找到数据库实现` | `resources/META-INF/services/db.DataStore` 为空或实现类未注册 |
 | `mvn` 不是命令 | 使用 `.\build.cmd`，它会查找 IDEA 自带的 Maven |
